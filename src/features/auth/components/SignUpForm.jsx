@@ -1,48 +1,52 @@
-import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router";
 import TextField from "@/components/ui/TextField.jsx";
 import SelectField from "@/components/ui/SelectField.jsx";
 import Button from "@/components/ui/Button.jsx";
 import { signUp } from "../api/signUp.js";
 import { INDUSTRY_OPTIONS } from "../constants/industries.js";
+import { meetsPasswordRules, signUpSchema } from "../schemas.js";
+import PasswordChecklist from "./PasswordChecklist.jsx";
 
-const initialValues = { companyName: "", email: "", industry: "", password: "" };
+const defaultValues = { companyName: "", email: "", industry: "", password: "" };
 
 export default function SignUpForm() {
   const navigate = useNavigate();
-  const [values, setValues] = useState(initialValues);
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(signUpSchema), defaultValues });
+
+  // Sign up stays disabled until the password passes every rule.
+  const password = useWatch({ control, name: "password" });
+  const passwordValid = meetsPasswordRules(password);
+  // The rules appear once the user starts typing and go away once they all pass.
+  const showPasswordRules = password.length > 0 && !passwordValid;
 
   const mutation = useMutation({
     mutationFn: signUp,
-    // Same OTP step as login; after the code is verified the user is signed in.
-    onSuccess: () => navigate("/login/verify", { state: { email: values.email, from: "/signup" } }),
+    // Sign-up verifies the email with an OTP; after the code is verified the user is signed in.
+    onSuccess: (_data, values) => navigate("/login/verify", { state: { email: values.email, from: "/signup" } }),
   });
-
-  function update(field) {
-    return (event) => setValues((current) => ({ ...current, [field]: event.target.value }));
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    mutation.mutate(values);
-  }
 
   return (
     <div className="w-full max-w-[756px]">
       <h2 className="text-[24px] font-semibold leading-normal text-ink">Create a developer account</h2>
       <p className="mt-0.5 text-[14px] leading-normal text-ink">Tell us a bit about yourself and your business — we&apos;ll set up your account</p>
 
-      <form onSubmit={handleSubmit} className="mt-[38px]">
+      <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate className="mt-[38px]">
         <div className="grid gap-x-[38px] gap-y-[18px] sm:grid-cols-2">
           <TextField
             id="companyName"
             label="Company name"
             placeholder="company name"
             autoComplete="organization"
-            required
-            value={values.companyName}
-            onChange={update("companyName")}
+            error={errors.companyName?.message}
+            {...register("companyName")}
           />
           <TextField
             id="email"
@@ -50,29 +54,37 @@ export default function SignUpForm() {
             type="email"
             placeholder="Email address"
             autoComplete="email"
-            required
-            value={values.email}
-            onChange={update("email")}
+            error={errors.email?.message}
+            {...register("email")}
           />
-          <SelectField
-            id="industry"
-            label="Industry"
-            placeholder="Select industry"
-            options={INDUSTRY_OPTIONS}
-            required
-            value={values.industry}
-            onChange={update("industry")}
+          {/* Controlled so the select can grey out its placeholder while nothing is picked. */}
+          <Controller
+            name="industry"
+            control={control}
+            render={({ field, fieldState }) => (
+              <SelectField
+                id="industry"
+                label="Industry"
+                placeholder="Select industry"
+                options={INDUSTRY_OPTIONS}
+                error={fieldState.error?.message}
+                {...field}
+              />
+            )}
           />
-          <TextField
-            id="password"
-            label="Password"
-            type="password"
-            placeholder="Password"
-            autoComplete="new-password"
-            required
-            value={values.password}
-            onChange={update("password")}
-          />
+          <div>
+            <TextField
+              id="password"
+              label="Password"
+              type="password"
+              placeholder="Password"
+              autoComplete="new-password"
+              aria-describedby={showPasswordRules ? "password-rules" : undefined}
+              {...register("password")}
+            />
+            {/* The checklist shows which rules fail, so no separate field error here. */}
+            {showPasswordRules && <PasswordChecklist id="password-rules" password={password} />}
+          </div>
         </div>
 
         {mutation.isError && (
@@ -83,7 +95,7 @@ export default function SignUpForm() {
 
         {/* The button is one field wide, as in the design. */}
         <div className="mt-[29px] grid gap-x-[38px] sm:grid-cols-2">
-          <Button type="submit" disabled={mutation.isPending}>
+          <Button type="submit" disabled={!passwordValid || mutation.isPending}>
             {mutation.isPending ? "Signing up…" : "Sign up"}
           </Button>
         </div>

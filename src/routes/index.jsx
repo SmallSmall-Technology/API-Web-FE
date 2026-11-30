@@ -1,9 +1,12 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import AuthLayout from '@/layouts/AuthLayout.jsx'
+import CardAuthLayout from '@/layouts/CardAuthLayout.jsx'
 import DashboardLayout from '@/layouts/DashboardLayout.jsx'
 import Login from '@/pages/Login.jsx'
 import LoginOtp from '@/pages/LoginOtp.jsx'
 import SignUp from '@/pages/SignUp.jsx'
+import ForgotPassword from '@/pages/ForgotPassword.jsx'
+import ResetPassword from '@/pages/ResetPassword.jsx'
 import Onboarding from '@/pages/Onboarding.jsx'
 import ApiCredentials from '@/pages/ApiCredentials.jsx'
 import Webhooks from '@/pages/Webhooks.jsx'
@@ -21,6 +24,15 @@ export const router = createBrowserRouter([
       { path: '/login/verify', element: <LoginOtp /> },
       // The two-column sign-up form starts closer to the divider (68px) than the login form.
       { path: '/signup', element: <SignUp />, handle: { rightClassName: 'lg:pl-[68px]' } },
+    ],
+  },
+
+  // Single-card auth pages: logo and form in a centred card on a grey page.
+  {
+    element: <CardAuthLayout />,
+    children: [
+      { path: '/forgot-password', element: <ForgotPassword /> },
+      { path: '/forgot-password/reset', element: <ResetPassword /> },
     ],
   },
 

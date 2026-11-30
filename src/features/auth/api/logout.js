@@ -1,12 +1,11 @@
-// import { api } from '@/lib/api.js'
+import { clearSession } from '@/lib/session.js'
 
 /**
  * Sign the partner developer out.
  *
- * TODO: there is no backend endpoint yet. This stub waits briefly and pretends
- * the sign-out worked. Replace it with a call through `api` once the endpoint
- * is confirmed.
+ * There is no logout endpoint, so this only forgets the token on this device.
+ * The token stays valid on the server until it expires.
  */
 export async function logout() {
-  await new Promise((resolve) => setTimeout(resolve, 300))
+  clearSession()
 }

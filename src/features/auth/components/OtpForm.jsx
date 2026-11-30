@@ -1,40 +1,36 @@
-import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router'
 import pencil from '@/assets/icons/pencil.svg'
 import { resendOtp, verifyOtp } from '../api/verifyOtp.js'
+import { OTP_LENGTH, otpSchema } from '../schemas.js'
 import OtpInput from './OtpInput.jsx'
 
-const OTP_LENGTH = 6
-
-export default function OtpForm({ email, changeEmailHref = '/login' }) {
+export default function OtpForm({ email, changeEmailHref = '/signup' }) {
   const navigate = useNavigate()
-  const [code, setCode] = useState('')
-  const [formError, setFormError] = useState('')
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(otpSchema),
+    defaultValues: { code: '' },
+  })
 
   const verify = useMutation({
     mutationFn: verifyOtp,
-    onSuccess: () => navigate('/dashboard'),
+    // If verifying doesn't return a token, the user signs in with their new account.
+    onSuccess: ({ signedIn }) =>
+      signedIn
+        ? navigate('/dashboard', { replace: true })
+        : navigate('/login', { replace: true, state: { email, notice: 'Email verified. Sign in to continue.' } }),
   })
 
   const resend = useMutation({ mutationFn: resendOtp })
 
-  function handleSubmit(event) {
-    event.preventDefault()
-    if (code.length !== OTP_LENGTH) {
-      setFormError(`Enter the ${OTP_LENGTH}-digit code from your email.`)
-      return
-    }
-    setFormError('')
-    verify.mutate({ email, code })
-  }
-
-  function handleCodeChange(next) {
-    setCode(next)
-    if (formError) setFormError('')
-  }
-
-  const error = formError || (verify.isError && (verify.error.message || 'Verification failed. Please try again.'))
+  const error =
+    errors.code?.message || (verify.isError && (verify.error.message || 'Verification failed. Please try again.'))
 
   return (
     <div className="w-full max-w-[430px]">
@@ -48,18 +44,32 @@ export default function OtpForm({ email, changeEmailHref = '/login' }) {
         </Link>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-3">
+      <form onSubmit={handleSubmit(({ code }) => verify.mutate({ email, code }))} noValidate className="mt-3">
         <label htmlFor="otp" className="block text-[13px] leading-normal text-ink">
           OTP
         </label>
         <div className="mt-[11px]">
-          <OtpInput
-            id="otp"
-            value={code}
-            onChange={handleCodeChange}
-            length={OTP_LENGTH}
-            autoFocus
-            aria-invalid={Boolean(error)}
+          <Controller
+            name="code"
+            control={control}
+            render={({ field }) => (
+              <OtpInput
+                id="otp"
+                ref={field.ref}
+                name={field.name}
+                value={field.value}
+                onChange={(next) => {
+                  field.onChange(next)
+                  // Clear a stale "Invalid OTP" message once the user edits the code.
+                  if (verify.isError) verify.reset()
+                }}
+                onBlur={field.onBlur}
+                length={OTP_LENGTH}
+                autoFocus
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'otp-error' : undefined}
+              />
+            )}
           />
         </div>
 
@@ -81,7 +91,7 @@ export default function OtpForm({ email, changeEmailHref = '/login' }) {
         </p>
 
         {error && (
-          <p role="alert" className="mt-3 text-[13px] text-red-600">
+          <p id="otp-error" role="alert" className="mt-3 text-[13px] text-red-600">
             {error}
           </p>
         )}
