@@ -1,20 +1,16 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Outlet, useNavigate } from 'react-router'
+import { Navigate, Outlet, useNavigate } from 'react-router'
 import Sidebar from '@/components/dashboard/Sidebar.jsx'
 import TopBar from '@/components/dashboard/TopBar.jsx'
 import { mainNav, utilityNav } from '@/components/dashboard/navigation.js'
 import { logout } from '@/features/auth'
 import { getNotifications } from '@/features/notifications'
-
-// TODO: replace with the signed-in partner's details once the account API exists.
-const account = {
-  company: 'Piggyvest',
-  email: 'john.doe@aws.com',
-}
+import { getSession } from '@/lib/session.js'
 
 /** Shell for signed-in pages: sidebar on the left, white panel on the right. */
 export default function DashboardLayout() {
+  const session = getSession()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -34,11 +30,14 @@ export default function DashboardLayout() {
     },
   })
 
+  // Signed-in pages need a session; send everyone else to the login page.
+  if (!session) return <Navigate to="/login" replace />
+
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink lg:flex">
       <Sidebar
-        company={account.company}
-        email={account.email}
+        company={session.user.companyName}
+        email={session.user.email}
         onLogout={() => signOut.mutate()}
         isLoggingOut={signOut.isPending}
         sections={mainNav}

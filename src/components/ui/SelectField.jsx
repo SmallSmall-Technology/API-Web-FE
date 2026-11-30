@@ -1,5 +1,6 @@
 import chevronDown from '@/assets/icons/chevron-down.svg'
 import angleSmallDown from '@/assets/icons/angle-small-down-15.svg'
+import FieldError from './FieldError.jsx'
 import { fieldSizes } from './fieldStyles.js'
 
 // Chevron and select padding per size, as in the designs.
@@ -12,6 +13,7 @@ const chevrons = {
  * Label + native dropdown with the design's chevron.
  * `options` is a list of { value, label }. `placeholder` shows while nothing is picked.
  * `size` is "sm" (default, auth forms) or "md" (dashboard dialogs).
+ * `error` is an optional validation message shown under the select.
  */
 export default function SelectField({
   id,
@@ -20,11 +22,13 @@ export default function SelectField({
   placeholder,
   value,
   size = 'sm',
+  error,
   className = '',
   ...selectProps
 }) {
   const classes = fieldSizes[size] ?? fieldSizes.sm
   const chevron = chevrons[size] ?? chevrons.sm
+  const errorId = error ? `${id}-error` : undefined
 
   return (
     <div className={className}>
@@ -35,6 +39,8 @@ export default function SelectField({
         <select
           id={id}
           value={value}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={errorId}
           className={`${classes.box} cursor-pointer appearance-none ${chevron.padding} ${value ? '' : classes.placeholderText}`}
           {...selectProps}
         >
@@ -57,6 +63,7 @@ export default function SelectField({
           className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${chevron.position}`}
         />
       </div>
+      <FieldError id={errorId} message={error} />
     </div>
   )
 }
