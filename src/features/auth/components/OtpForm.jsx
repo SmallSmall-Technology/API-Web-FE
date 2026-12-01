@@ -88,6 +88,11 @@ export default function OtpForm({ email, changeEmailHref = '/signup' }) {
               New code sent.
             </span>
           )}
+          {resend.isError && !resend.isPending && (
+            <span role="alert" className="text-red-600">
+              {resend.error.message || "Couldn't send a new code. Please try again."}
+            </span>
+          )}
         </p>
 
         {error && (

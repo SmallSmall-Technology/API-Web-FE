@@ -1,8 +1,6 @@
 import { z } from 'zod'
 
-// TODO: TEMPORARY — the backend still sends 4-digit codes. Set back to 6 (as in the design)
-// once the backend switches to 6-digit OTPs.
-export const OTP_LENGTH = 4
+export const OTP_LENGTH = 6
 
 const email = z.string().trim().min(1, 'Enter your email address.').pipe(z.email('Enter a valid email address.'))
 

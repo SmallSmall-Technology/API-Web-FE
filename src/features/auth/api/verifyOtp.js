@@ -1,12 +1,19 @@
 import { api, ApiError } from '@/lib/api.js'
 import { saveSession } from '@/lib/session.js'
+import { AUTH_BYPASS, startDevSession } from './devBypass.js'
 
 /**
  * Verify the one-time code emailed after sign-up.
  * Resolves to `{ signedIn }`: true if the response included a token (session saved),
  * false if the user still has to sign in.
  */
-export async function verifyOtp({ code }) {
+export async function verifyOtp({ email, code }) {
+  // TEMPORARY: verify-otp is down, so accept any code during local development (see devBypass.js).
+  if (AUTH_BYPASS) {
+    startDevSession(email)
+    return { signedIn: true }
+  }
+
   // The backend expects the code as a number, e.g. { "otp": 1234 }.
   const res = await api.post('/api/v1/enterprise/verify-otp', { otp: Number(code) }, { auth: false })
 
@@ -29,12 +36,15 @@ export async function verifyOtp({ code }) {
   return { signedIn: false }
 }
 
-/**
- * Send a new one-time code to the email.
- *
- * TODO: there is no resend endpoint yet. This stub only pretends a code was sent.
- */
+/** Send a new one-time code to the email (the old code stops working). */
 export async function resendOtp({ email }) {
-  await new Promise((resolve) => setTimeout(resolve, 600))
+  const res = await api.post('/api/v1/enterprise/reset-otp', { email }, { auth: false })
+
+  // TODO: an unknown email comes back as success: true with message "Invalid Email".
+  // Matching the message is fragile; drop this once the backend sends success: false.
+  if (/invalid|error|not exist/i.test(res?.message ?? '')) {
+    throw new ApiError(200, res.message, res)
+  }
+
   return { email }
 }

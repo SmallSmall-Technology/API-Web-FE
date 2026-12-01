@@ -1,7 +1,6 @@
 import { useId, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/components/ui/Button.jsx'
-import { Card } from '@/components/ui/Card.jsx'
 import PageHeader from '@/components/ui/PageHeader.jsx'
 import {
   AddEndpointModal,
@@ -10,7 +9,9 @@ import {
   EndpointsCard,
   createWebhookEndpoint,
   EventCatalogCard,
+  PayloadCard,
   WebhookTabs,
+  examplePayload,
   getWebhookDeliveries,
   getWebhookEndpoints,
   getWebhookEvents,
@@ -168,12 +169,7 @@ export default function Webhooks() {
             </QueryState>
           )}
 
-          {activeTab === 'payload' && (
-            // TODO: build this tab once it is designed.
-            <Card>
-              <p className="px-4 py-10 text-center text-[14px]/[18px] text-subtle">Coming soon</p>
-            </Card>
-          )}
+          {activeTab === 'payload' && <PayloadCard payload={examplePayload} />}
         </div>
       </div>
 
