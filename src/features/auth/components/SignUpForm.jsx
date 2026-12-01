@@ -30,7 +30,7 @@ export default function SignUpForm() {
   const mutation = useMutation({
     mutationFn: signUp,
     // Sign-up verifies the email with an OTP; after the code is verified the user is signed in.
-    onSuccess: (_data, values) => navigate("/login/verify", { state: { email: values.email, from: "/signup" } }),
+    onSuccess: (_data, values) => navigate("/verify-email", { state: { email: values.email, from: "/signup" } }),
   });
 
   return (

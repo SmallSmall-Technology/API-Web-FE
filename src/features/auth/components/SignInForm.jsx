@@ -26,8 +26,11 @@ export default function SignInForm() {
 
   const mutation = useMutation({
     mutationFn: login,
-    // Login has no OTP step; only sign-up verifies the email.
-    onSuccess: () => navigate('/dashboard', { replace: true }),
+    // Verified accounts go straight in. Unverified ones get a fresh OTP and finish verifying first.
+    onSuccess: (result) =>
+      result.status === 'unverified'
+        ? navigate('/verify-email', { state: { email: result.email, from: '/login' } })
+        : navigate('/dashboard', { replace: true }),
   })
 
   return (

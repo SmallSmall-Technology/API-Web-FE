@@ -10,6 +10,7 @@ import ResetPassword from '@/pages/ResetPassword.jsx'
 import Onboarding from '@/pages/Onboarding.jsx'
 import ApiCredentials from '@/pages/ApiCredentials.jsx'
 import Webhooks from '@/pages/Webhooks.jsx'
+import ApiSandbox from '@/pages/ApiSandbox.jsx'
 import NotFound from '@/pages/NotFound.jsx'
 
 export const router = createBrowserRouter([
@@ -21,7 +22,7 @@ export const router = createBrowserRouter([
     element: <AuthLayout />,
     children: [
       { path: '/login', element: <Login /> },
-      { path: '/login/verify', element: <LoginOtp /> },
+      { path: '/verify-email', element: <LoginOtp /> },
       // The two-column sign-up form starts closer to the divider (68px) than the login form.
       { path: '/signup', element: <SignUp />, handle: { rightClassName: 'lg:pl-[68px]' } },
     ],
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
       { path: '/dashboard', element: <Onboarding /> },
       { path: '/credentials', element: <ApiCredentials /> },
       { path: '/webhooks', element: <Webhooks /> },
+      { path: '/sandbox', element: <ApiSandbox /> },
       { path: '*', element: <NotFound /> },
     ],
   },

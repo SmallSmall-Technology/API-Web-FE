@@ -1,5 +1,5 @@
 import { Card, CardHeader } from '@/components/ui/Card.jsx'
-import CodeBlock from './CodeBlock.jsx'
+import CodeBlock from '@/components/ui/CodeBlock.jsx'
 
 /** "Example signed payload" card on the Payload tab. */
 export default function PayloadCard({ payload }) {
