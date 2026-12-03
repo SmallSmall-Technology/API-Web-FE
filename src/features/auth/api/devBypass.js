@@ -1,12 +1,12 @@
 import { saveSession } from '@/lib/session.js'
 
 /**
- * TEMPORARY dev-only switch to skip the auth endpoints while verify-otp is down.
- * On with VITE_AUTH_BYPASS=true in .env, and only under `npm run dev`:
- * production builds always have import.meta.env.DEV === false, so this can't ship.
+ * TEMPORARY switch to skip the auth endpoints while verify-otp is down.
+ * On only when VITE_AUTH_BYPASS=true at build time: in .env locally, or in the host's
+ * environment variables (e.g. Render staging). NEVER set it for production.
  * Remove this file and its two call sites (login.js, verifyOtp.js) once the backend is back.
  */
-export const AUTH_BYPASS = import.meta.env.DEV && import.meta.env.VITE_AUTH_BYPASS === 'true'
+export const AUTH_BYPASS = import.meta.env.VITE_AUTH_BYPASS === 'true'
 
 /** Store a fake session so the dashboard opens without calling the API. */
 export function startDevSession(email = 'dev@example.com') {

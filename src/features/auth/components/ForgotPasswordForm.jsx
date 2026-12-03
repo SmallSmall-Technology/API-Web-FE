@@ -6,6 +6,7 @@ import TextField from '@/components/ui/TextField.jsx'
 import Button from '@/components/ui/Button.jsx'
 import { forgotPassword } from '../api/forgotPassword.js'
 import { forgotPasswordSchema } from '../schemas.js'
+import { clearErrorsOnFocus } from '../clearErrorsOnFocus.js'
 
 export default function ForgotPasswordForm() {
   const navigate = useNavigate()
@@ -14,8 +15,14 @@ export default function ForgotPasswordForm() {
   const {
     register,
     handleSubmit,
+    clearErrors,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(forgotPasswordSchema), defaultValues: { email: initialEmail } })
+  } = useForm({
+    // Focusing a field clears its error, so don't auto-focus the first invalid field on submit.
+    shouldFocusError: false,
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: { email: initialEmail },
+  })
 
   const mutation = useMutation({
     mutationFn: forgotPassword,
@@ -23,6 +30,9 @@ export default function ForgotPasswordForm() {
     onSuccess: (_data, { email }) => navigate('/forgot-password/reset', { state: { email } }),
   })
 
+
+  // Focusing a field hides its error and any server error under the form.
+  const clearOnFocus = clearErrorsOnFocus(clearErrors, mutation)
   return (
     <>
       <h1 className="mt-[41px] text-center text-[20px]/[26px] font-semibold text-ink">Forgot password?</h1>
@@ -38,6 +48,7 @@ export default function ForgotPasswordForm() {
           type="email"
           autoComplete="email"
           error={errors.email?.message}
+          onFocus={clearOnFocus('email')}
           {...register('email')}
         />
 

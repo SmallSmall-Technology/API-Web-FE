@@ -6,14 +6,18 @@ import pencil from '@/assets/icons/pencil.svg'
 import { resendOtp, verifyOtp } from '../api/verifyOtp.js'
 import { OTP_LENGTH, otpSchema } from '../schemas.js'
 import OtpInput from './OtpInput.jsx'
+import { clearErrorsOnFocus } from '../clearErrorsOnFocus.js'
 
 export default function OtpForm({ email, changeEmailHref = '/signup' }) {
   const navigate = useNavigate()
   const {
     control,
     handleSubmit,
+    clearErrors,
     formState: { errors },
   } = useForm({
+    // Focusing a field clears its error, so don't auto-focus the first invalid field on submit.
+    shouldFocusError: false,
     resolver: zodResolver(otpSchema),
     defaultValues: { code: '' },
   })
@@ -32,6 +36,9 @@ export default function OtpForm({ email, changeEmailHref = '/signup' }) {
   const error =
     errors.code?.message || (verify.isError && (verify.error.message || 'Verification failed. Please try again.'))
 
+
+  // Focusing a field hides its error and any server error under the form.
+  const clearOnFocus = clearErrorsOnFocus(clearErrors, verify)
   return (
     <div className="w-full max-w-[430px]">
       <h2 className="text-[24px] font-semibold leading-normal text-ink">We emailed you a code</h2>
@@ -64,6 +71,7 @@ export default function OtpForm({ email, changeEmailHref = '/signup' }) {
                   if (verify.isError) verify.reset()
                 }}
                 onBlur={field.onBlur}
+                onFocus={clearOnFocus('code')}
                 length={OTP_LENGTH}
                 autoFocus
                 aria-invalid={Boolean(error)}

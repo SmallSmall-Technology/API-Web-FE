@@ -11,6 +11,7 @@ import { meetsPasswordRules, signUpSchema } from "../schemas.js";
 import PasswordChecklist from "./PasswordChecklist.jsx";
 
 const defaultValues = { companyName: "", email: "", industry: "", password: "" };
+import { clearErrorsOnFocus } from "../clearErrorsOnFocus.js";
 
 export default function SignUpForm() {
   const navigate = useNavigate();
@@ -18,8 +19,14 @@ export default function SignUpForm() {
     register,
     control,
     handleSubmit,
+    clearErrors,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(signUpSchema), defaultValues });
+  } = useForm({
+    // Focusing a field clears its error, so don't auto-focus the first invalid field on submit.
+    shouldFocusError: false,
+    resolver: zodResolver(signUpSchema),
+    defaultValues,
+  });
 
   // Sign up stays disabled until the password passes every rule.
   const password = useWatch({ control, name: "password" });
@@ -33,6 +40,9 @@ export default function SignUpForm() {
     onSuccess: (_data, values) => navigate("/verify-email", { state: { email: values.email, from: "/signup" } }),
   });
 
+
+  // Focusing a field hides its error and any server error under the form.
+  const clearOnFocus = clearErrorsOnFocus(clearErrors, mutation);
   return (
     <div className="w-full max-w-[756px]">
       <h2 className="text-[24px] font-semibold leading-normal text-ink">Create a developer account</h2>
@@ -46,6 +56,7 @@ export default function SignUpForm() {
             placeholder="company name"
             autoComplete="organization"
             error={errors.companyName?.message}
+            onFocus={clearOnFocus("companyName")}
             {...register("companyName")}
           />
           <TextField
@@ -55,6 +66,7 @@ export default function SignUpForm() {
             placeholder="Email address"
             autoComplete="email"
             error={errors.email?.message}
+            onFocus={clearOnFocus("email")}
             {...register("email")}
           />
           {/* Controlled so the select can grey out its placeholder while nothing is picked. */}
@@ -69,6 +81,7 @@ export default function SignUpForm() {
                 options={INDUSTRY_OPTIONS}
                 error={fieldState.error?.message}
                 {...field}
+                onFocus={clearOnFocus("industry")}
               />
             )}
           />
@@ -80,6 +93,7 @@ export default function SignUpForm() {
               placeholder="Password"
               autoComplete="new-password"
               aria-describedby={showPasswordRules ? "password-rules" : undefined}
+              onFocus={clearOnFocus("password")}
               {...register("password")}
             />
             {/* The checklist shows which rules fail, so no separate field error here. */}
