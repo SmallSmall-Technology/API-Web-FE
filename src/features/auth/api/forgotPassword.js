@@ -1,11 +1,14 @@
-/**
- * Ask the backend to email a password reset link.
- *
- * TODO: there is no forgot-password endpoint yet. This stub waits briefly and pretends
- * the email was sent. When the API is ready, replace the body with the real call, e.g.
- *   return api.post('<endpoint>', { email }, { auth: false })
- */
+import { api, ApiError } from '@/lib/api.js'
+
+/** Start a password reset: the backend emails the user a reset code/link. */
 export async function forgotPassword({ email }) {
-  await new Promise((resolve) => setTimeout(resolve, 600))
+  const res = await api.post('/api/v1/enterprise/initiate-forgot-password', { email }, { auth: false })
+
+  // TODO: an unknown email comes back as success: true with message "Email does not exist".
+  // Matching the message is fragile; drop this once the backend sends success: false.
+  if (/not exist|invalid|error/i.test(res?.message ?? '')) {
+    throw new ApiError(200, res.message, res)
+  }
+
   return { email }
 }

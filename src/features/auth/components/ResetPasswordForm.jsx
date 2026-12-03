@@ -14,6 +14,7 @@ import PasswordChecklist from './PasswordChecklist.jsx'
 
 // TODO: confirm how long reset codes last on the backend.
 const CODE_LIFETIME_SECONDS = 10 * 60
+import { clearErrorsOnFocus } from '../clearErrorsOnFocus.js'
 
 export default function ResetPasswordForm({ email }) {
   const navigate = useNavigate()
@@ -21,8 +22,11 @@ export default function ResetPasswordForm({ email }) {
     control,
     register,
     handleSubmit,
+    clearErrors,
     formState: { errors },
   } = useForm({
+    // Focusing a field clears its error, so don't auto-focus the first invalid field on submit.
+    shouldFocusError: false,
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { code: '', password: '', confirmPassword: '' },
   })
@@ -45,6 +49,9 @@ export default function ResetPasswordForm({ email }) {
 
   const resend = useMutation({ mutationFn: forgotPassword, onSuccess: restart })
 
+
+  // Focusing a field hides its error and any server error under the form.
+  const clearOnFocus = clearErrorsOnFocus(clearErrors, reset)
   return (
     <>
       <h1 className="mt-[41px] text-center text-[20px]/[26px] font-semibold text-ink">Reset password</h1>
@@ -72,6 +79,7 @@ export default function ResetPasswordForm({ email }) {
                   if (reset.isError) reset.reset()
                 }}
                 onBlur={field.onBlur}
+                onFocus={clearOnFocus('code')}
                 length={OTP_LENGTH}
                 autoFocus
                 aria-invalid={errors.code ? true : undefined}
@@ -115,6 +123,7 @@ export default function ResetPasswordForm({ email }) {
           className="mt-6"
           aria-describedby={showPasswordRules ? 'password-rules' : undefined}
           error={errors.password?.message}
+          onFocus={clearOnFocus('password')}
           {...register('password')}
         />
         {showPasswordRules && <PasswordChecklist id="password-rules" password={password} />}
@@ -126,6 +135,7 @@ export default function ResetPasswordForm({ email }) {
           autoComplete="new-password"
           className="mt-[19px]"
           error={errors.confirmPassword?.message}
+          onFocus={clearOnFocus('confirmPassword')}
           {...register('confirmPassword')}
         />
 

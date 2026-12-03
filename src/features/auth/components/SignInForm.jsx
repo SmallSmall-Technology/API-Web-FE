@@ -9,6 +9,7 @@ import { signInSchema } from '../schemas.js'
 
 const inputClass =
   'h-[38px] w-full rounded-[5px] border border-field bg-white px-4 text-[13px] text-ink placeholder:text-placeholder outline-none focus:border-ink'
+import { clearErrorsOnFocus } from '../clearErrorsOnFocus.js'
 
 export default function SignInForm() {
   const navigate = useNavigate()
@@ -17,9 +18,15 @@ export default function SignInForm() {
   const {
     register,
     handleSubmit,
+    clearErrors,
     control,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(signInSchema), defaultValues: { email: verifiedEmail, password: '' } })
+  } = useForm({
+    // Focusing a field clears its error, so don't auto-focus the first invalid field on submit.
+    shouldFocusError: false,
+    resolver: zodResolver(signInSchema),
+    defaultValues: { email: verifiedEmail, password: '' },
+  })
 
   // Passed to the forgot-password page so the user doesn't retype it.
   const email = useWatch({ control, name: 'email' })
@@ -33,6 +40,9 @@ export default function SignInForm() {
         : navigate('/dashboard', { replace: true }),
   })
 
+
+  // Focusing a field hides its error and any server error under the form.
+  const clearOnFocus = clearErrorsOnFocus(clearErrors, mutation)
   return (
     <div className="w-full max-w-[430px]">
       <h2 className="text-[24px] font-semibold leading-normal text-ink">
@@ -57,6 +67,7 @@ export default function SignInForm() {
           aria-invalid={errors.email ? true : undefined}
           aria-describedby={errors.email ? 'email-error' : undefined}
           className={`${inputClass} mt-[11px]`}
+          onFocus={clearOnFocus('email')}
           {...register('email')}
         />
         <FieldError id="email-error" message={errors.email?.message} />
@@ -72,6 +83,7 @@ export default function SignInForm() {
           aria-describedby={errors.password ? 'password-error' : undefined}
           wrapperClassName="mt-[11px]"
           className={inputClass}
+          onFocus={clearOnFocus('password')}
           {...register('password')}
         />
         <FieldError id="password-error" message={errors.password?.message} />

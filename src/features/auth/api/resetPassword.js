@@ -1,11 +1,19 @@
-/**
- * Set a new password using the code emailed by `forgotPassword`.
- *
- * TODO: there is no reset-password endpoint yet. This stub waits briefly and pretends
- * the password was changed. When the API is ready, replace the body with the real call, e.g.
- *   return api.post('<endpoint>', { email, otp: Number(code), password }, { auth: false })
- */
-export async function resetPassword({ email }) {
-  await new Promise((resolve) => setTimeout(resolve, 600))
+import { api, ApiError } from '@/lib/api.js'
+
+/** Set a new password using the code emailed by `forgotPassword`. */
+export async function resetPassword({ email, code, password, confirmPassword }) {
+  // The backend expects the code as a number, e.g. { "otp": 123456 }.
+  const res = await api.post(
+    '/api/v1/enterprise/reset-password',
+    { otp: Number(code), password, password_confirmation: confirmPassword },
+    { auth: false },
+  )
+
+  // TODO: a wrong or expired code may come back as success: true (as on verify-otp).
+  // Matching the message is fragile; drop this once the backend sends success: false.
+  if (/invalid|expired|not exist|error/i.test(res?.message ?? '')) {
+    throw new ApiError(200, res.message, res)
+  }
+
   return { email }
 }

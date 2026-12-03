@@ -22,11 +22,7 @@ export default function UserMenu({ email, company, onLogout, isLoggingOut = fals
     <div ref={rootRef} className="relative">
       {open && (
         <div className="absolute bottom-full left-0 z-10 mb-2 w-full rounded-[9px] border border-edge bg-white">
-          {company && (
-            <p className="px-8 pt-5.5 pb-3.75 text-[16px]/[20px] font-semibold break-words text-ink">
-              {company}
-            </p>
-          )}
+          {company && <p className="px-8 pt-5.5 pb-3.75 text-[16px]/[20px] font-semibold break-words text-ink">{company}</p>}
           <div aria-hidden className="mx-4.5 border-t border-edge-strong" />
           <div id={menuId} role="menu" aria-label="Account" className="px-2 pt-3.75 pb-3.25">
             <button
@@ -55,13 +51,7 @@ export default function UserMenu({ email, company, onLogout, isLoggingOut = fals
       >
         <Avatar name={email} size="sm" tone="soft" />
         <span className="min-w-0 flex-1 truncate text-[12px]/[16px] text-ink">{email}</span>
-        <img
-          src={angleDown}
-          alt=""
-          width="13"
-          height="13"
-          className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
-        />
+        <img src={angleDown} alt="" width="13" height="13" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
     </div>
   );
