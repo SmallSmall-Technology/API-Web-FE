@@ -36,6 +36,23 @@ export default function OtpForm({ email, changeEmailHref = '/signup' }) {
   const error =
     errors.code?.message || (verify.isError && (verify.error.message || 'Verification failed. Please try again.'))
 
+  // Each action starts clean: drop every earlier message (field, verify and resend)
+  // so an old error never shows next to, or in place of, the new result.
+  function clearMessages() {
+    clearErrors()
+    if (!verify.isPending) verify.reset()
+    if (!resend.isPending) resend.reset()
+  }
+
+  function handleVerify(event) {
+    clearMessages()
+    return handleSubmit(({ code }) => verify.mutate({ email, code }))(event)
+  }
+
+  function handleResend() {
+    clearMessages()
+    resend.mutate({ email })
+  }
 
   // Focusing a field hides its error and any server error under the form.
   const clearOnFocus = clearErrorsOnFocus(clearErrors, verify)
@@ -51,7 +68,7 @@ export default function OtpForm({ email, changeEmailHref = '/signup' }) {
         </Link>
       </div>
 
-      <form onSubmit={handleSubmit(({ code }) => verify.mutate({ email, code }))} noValidate className="mt-3">
+      <form onSubmit={handleVerify} noValidate className="mt-3">
         <label htmlFor="otp" className="block text-[13px] leading-normal text-ink">
           OTP
         </label>
@@ -85,7 +102,7 @@ export default function OtpForm({ email, changeEmailHref = '/signup' }) {
           <span className="text-muted">Didnt get your code?</span>
           <button
             type="button"
-            onClick={() => resend.mutate({ email })}
+            onClick={handleResend}
             disabled={resend.isPending}
             className="cursor-pointer font-semibold text-ink hover:underline disabled:cursor-not-allowed disabled:opacity-60"
           >

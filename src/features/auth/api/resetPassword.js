@@ -5,7 +5,7 @@ export async function resetPassword({ email, code, password, confirmPassword }) 
   // The backend expects the code as a number, e.g. { "otp": 123456 }.
   const res = await api.post(
     '/api/v1/enterprise/reset-password',
-    { otp: Number(code), password, password_confirmation: confirmPassword },
+    { email, otp: Number(code), password, password_confirmation: confirmPassword },
     { auth: false },
   )
 
