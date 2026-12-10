@@ -14,8 +14,10 @@ export async function verifyOtp({ email, code }) {
     return { signedIn: true }
   }
 
-  // The backend expects the code as a number, e.g. { "otp": 1234 }.
-  const res = await api.post('/api/v1/enterprise/verify-otp', { otp: Number(code) }, { auth: false })
+  // The backend checks the code against this email, e.g. { "email": "...", "otp": 867518 }.
+  // TODO: `otp` is a number, so a code starting with 0 loses that digit (012345 -> 12345).
+  // Confirm the backend compares codes as numbers, or switch to sending the string.
+  const res = await api.post('/api/v1/enterprise/verify-otp', { email, otp: Number(code) }, { auth: false })
 
   // TODO: a wrong code comes back as success: true with message "Invalid OTP".
   // Matching the message is fragile; drop this once the backend sends success: false.

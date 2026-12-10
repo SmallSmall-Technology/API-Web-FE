@@ -90,7 +90,19 @@ export default function SignInForm() {
 
         {mutation.isError && (
           <p role="alert" className="mt-3 text-[13px] text-red-600">
-            {mutation.error.message || 'Sign in failed. Please try again.'}
+            {/* The backend answers INVALID_CREDENTIALS for both a wrong password and an email
+                with no account (so the form can't be used to find accounts), so cover both. */}
+            {mutation.error.data?.code === 'INVALID_CREDENTIALS' ? (
+              <>
+                Email or password is incorrect. Check your details, or{' '}
+                <Link to="/signup" className="font-semibold underline">
+                  sign up
+                </Link>{' '}
+                if you don’t have an account yet.
+              </>
+            ) : (
+              mutation.error.message || 'Sign in failed. Please try again.'
+            )}
           </p>
         )}
 
