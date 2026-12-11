@@ -17,8 +17,8 @@ import customerService from '@/assets/icons/customer-service.svg'
 import folders from '@/assets/icons/folders.svg'
 import settings from '@/assets/icons/settings.svg'
 
-// Sidebar links. Only /dashboard, /credentials, /webhooks and /sandbox have pages so far; the rest show the
-// "not found" page until they are built.
+// Sidebar links. Only /dashboard, /credentials, /webhooks, /sandbox, /support and /settings have pages so far;
+// the rest show the "not found" page until they are built.
 export const mainNav = [
   {
     items: [

@@ -11,6 +11,8 @@ import Onboarding from '@/pages/Onboarding.jsx'
 import ApiCredentials from '@/pages/ApiCredentials.jsx'
 import Webhooks from '@/pages/Webhooks.jsx'
 import ApiSandbox from '@/pages/ApiSandbox.jsx'
+import Support from '@/pages/Support.jsx'
+import Settings from '@/pages/Settings.jsx'
 import NotFound from '@/pages/NotFound.jsx'
 
 export const router = createBrowserRouter([
@@ -45,6 +47,8 @@ export const router = createBrowserRouter([
       { path: '/credentials', element: <ApiCredentials /> },
       { path: '/webhooks', element: <Webhooks /> },
       { path: '/sandbox', element: <ApiSandbox /> },
+      { path: '/support', element: <Support /> },
+      { path: '/settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },
     ],
   },

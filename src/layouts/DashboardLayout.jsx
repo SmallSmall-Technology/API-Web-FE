@@ -1,18 +1,16 @@
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Navigate, Outlet, useNavigate } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { Navigate, Outlet } from 'react-router'
 import Sidebar from '@/components/dashboard/Sidebar.jsx'
 import TopBar from '@/components/dashboard/TopBar.jsx'
 import { mainNav, utilityNav } from '@/components/dashboard/navigation.js'
-import { logout } from '@/features/auth'
+import { useSignOut } from '@/features/auth'
 import { getNotifications } from '@/features/notifications'
 import { getSession } from '@/lib/session.js'
 
 /** Shell for signed-in pages: sidebar on the left, white panel on the right. */
 export default function DashboardLayout() {
   const session = getSession()
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [menuOpen, setMenuOpen] = useState(false)
   const [isLive, setIsLive] = useState(true)
 
@@ -21,14 +19,7 @@ export default function DashboardLayout() {
     queryFn: getNotifications,
   })
 
-  const signOut = useMutation({
-    mutationFn: logout,
-    onSuccess: () => {
-      // Drop cached data from the signed-in session.
-      queryClient.clear()
-      navigate('/login', { replace: true })
-    },
-  })
+  const signOut = useSignOut()
 
   // Signed-in pages need a session; send everyone else to the login page.
   if (!session) return <Navigate to="/login" replace />
